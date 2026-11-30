@@ -33,36 +33,6 @@ func sanitise(_ input: String) -> String {
     return String(String.UnicodeScalarView(filtered).prefix(200))
 }
 
-func appendOutputLine(_ line: String, to filePath: String) {
-    guard let fileHandle = FileHandle(forUpdatingAtPath: filePath) else {
-        print("Unable to open output file for updating.")
-        exit(1)
-    }
-
-    guard let _ = try? fileHandle.seekToEnd() else {
-        print("Failed to seek to the end of the output file.")
-        exit(1)
-    }
-
-    let sanitisedLine = sanitise(line)
-    if sanitisedLine.isEmpty {
-        print("Line sanitisation failed.")
-        exit(1)
-    }
-
-    guard let updatedLine = (sanitisedLine + "\n").data(using: .utf8) else {
-        print("Unable to encode line.")
-        exit(1)
-    }
-
-    fileHandle.write(updatedLine)
-
-    guard let _ = try? fileHandle.close() else {
-        print("Failed to close file handle and write data.")
-        exit(1)
-    }
-}
-
 extension URL {
     var normalized: Self? {
         guard var components = URLComponents(url: self, resolvingAgainstBaseURL: false) else { return nil }
