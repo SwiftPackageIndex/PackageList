@@ -9,7 +9,7 @@ func savePackages(_ packages: [URL], to path: String) throws {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.withoutEscapingSlashes, .prettyPrinted]
     let data = try encoder.encode(packages)
-    try data.write(to: URL(fileURLWithPath: path))   
+    try data.write(to: URL(fileURLWithPath: path))
 }
 
 struct PackageToDelete: Codable {
@@ -29,15 +29,34 @@ func saveDenyList(_ packages: [PackageToDelete], to path: String) throws {
     encoder.keyEncodingStrategy = .convertToSnakeCase
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
     let data = try encoder.encode(packages)
-    try data.write(to: URL(fileURLWithPath: path))   
+    try data.write(to: URL(fileURLWithPath: path))
+}
+
+func sanitise(_ input: String) -> String {
+    let allowedPunctuation = Set(" .,:/_@-")
+
+    let filtered = input.unicodeScalars.filter { scalar in
+        guard scalar.isASCII else { return false }
+        let character = Character(scalar)
+
+        return character.isLetter || character.isNumber || allowedPunctuation.contains(character)
+    }
+
+    return String(String.UnicodeScalarView(filtered).prefix(200))
 }
 
 extension URL {
     var normalized: Self? {
         guard var components = URLComponents(url: self, resolvingAgainstBaseURL: false) else { return nil }
-        if components.scheme == "http" { components.scheme = "https" }
-        if !components.path.hasSuffix(".git") { components.path = components.path + ".git" }
-        if components.host?.lowercased() == "swiftpackageindex.com" { components.host = "github.com" }
+        if components.scheme == "http" {
+            components.scheme = "https"
+        }
+        if !components.path.hasSuffix(".git") {
+            components.path = components.path + ".git"
+        }
+        if components.host?.lowercased() == "swiftpackageindex.com" {
+            components.host = "github.com"
+        }
         return components.url!
     }
 }
@@ -51,16 +70,17 @@ func main() throws {
         print("Body (GH_BODY) not set")
         exit(1)
     }
-    
+
     var urlsToDelete = [URL]()
-    
+
     for line in body.split(whereSeparator: \.isWhitespace) {
         guard let url = URL(string: String(line)),
               let scheme = url.scheme,
-              scheme.starts(with: "http") else {
+              scheme.starts(with: "http")
+        else {
             continue
         }
-        
+
         guard let normalizedUrl = url.normalized else {
             print("Failed to normalize URL")
             exit(1)
@@ -69,9 +89,19 @@ func main() throws {
         urlsToDelete.append(normalizedUrl)
         print("- \(normalizedUrl)")
     }
-    
-    do {  // Remove urlsToDelete from packages.json
+
+    do { // Remove urlsToDelete from packages.json
         let packages = try loadPackages(at: "packages.json")
+        let listed = Set(packages.map { $0.absoluteString.lowercased() })
+        if let missing = urlsToDelete.first(where: { !listed.contains($0.absoluteString.lowercased()) }) {
+            let sanitisedURL = sanitise(missing.absoluteString)
+            let message = "Package '\(sanitisedURL)' is not present in 'packages.json'."
+            print(message)
+            if let output = ProcessInfo.processInfo.environment["GITHUB_OUTPUT"] {
+                try message.write(toFile: output, atomically: true, encoding: .utf8)
+            }
+            exit(1)
+        }
         let denyList = Set(urlsToDelete.map { $0.absoluteString.lowercased() })
         let filtered = packages
             .filter { !denyList.contains($0.absoluteString.lowercased()) }
@@ -82,10 +112,10 @@ func main() throws {
         }
         try savePackages(filtered, to: "packages.json")
     }
-    
-    do {  // Add urlsToDelete to denyList.json
+
+    do { // Add urlsToDelete to denyList.json
         let originalDenyList = try loadDenyList()
-        let denyListUrls = Set(try loadDenyList().map { $0.packageUrl.absoluteString.lowercased() })
+        let denyListUrls = try Set(loadDenyList().map { $0.packageUrl.absoluteString.lowercased() })
         // Only add urls that are new
         let urlsToAdd = urlsToDelete
             .filter { !denyListUrls.contains($0.absoluteString.lowercased()) }
