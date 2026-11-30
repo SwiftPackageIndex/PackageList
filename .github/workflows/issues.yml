@@ -81,6 +81,7 @@ jobs:
 
       - name: Add Package to JSON
         run: |
+          status=0
           docker run --rm \
           -e CI=true \
           -e GH_BODY="$GH_BODY" \
@@ -88,9 +89,14 @@ jobs:
           -v "$PWD:/host" \
           -v "$RUNNER_TEMP/out:/out" \
           -w /host  \
-          $SWIFT_IMAGE swift .github/add_package.swift
+          $SWIFT_IMAGE swift .github/add_package.swift || status=$?
 
-          echo "validationError=$(cat $RUNNER_TEMP/out/github_output)" >> "$GITHUB_OUTPUT"
+          output_file="$RUNNER_TEMP/out/github_output"
+          if [ "$status" -ne 0 ] && [ -s "$output_file" ]; then
+            printf 'validationError=%s\n' "$(cat "$output_file")" >> "$GITHUB_OUTPUT"
+          fi
+
+          exit "$status"
         id: addToJSON
         env:
           GH_BODY: ${{ github.event.issue.body }}
