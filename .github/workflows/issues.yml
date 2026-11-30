@@ -84,7 +84,7 @@ jobs:
           docker run --rm \
           -e CI=true \
           -e GH_BODY="$GH_BODY" \
-          -e GITHUB_OUTPUT="/out/github_output"
+          -e GITHUB_OUTPUT="/out/github_output" \
           -v "$PWD:/host" \
           -v "$RUNNER_TEMP/out:/out" \
           -w /host  \
