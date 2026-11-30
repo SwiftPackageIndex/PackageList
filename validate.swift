@@ -23,7 +23,8 @@ import FoundationNetworking
 // MARK: - Constants
 
 enum Constants {
-    static let githubPackageListURL = URL(string: "https://raw.githubusercontent.com/SwiftPackageIndex/PackageList/main/packages.json")!
+    // static let githubPackageListURL = URL(string: "https://raw.githubusercontent.com/SwiftPackageIndex/PackageList/main/packages.json")!
+    static let githubPackageListURL = URL(string: "https://raw.githubusercontent.com/BrendanThompson/PackageList/better-validation/packages.json")!
     static let githubToken = ProcessInfo.processInfo.environment["GITHUB_TOKEN"]
     static let manifestDirectory = ProcessInfo.processInfo.environment["SPI_MANIFEST_DIR"]
         .map { URL(fileURLWithPath: $0) }
@@ -165,11 +166,11 @@ func fetch(_ url: URL, timeout: TimeInterval = 10) async throws -> Data {
     }
 
     let session = URLSession(configuration: .default)
-    
+
     do {
         let (data, response) = try await session.data(for: request)
         let httpResponse = response as? HTTPURLResponse
-    
+
         if let limit = httpResponse?.value(forHTTPHeaderField: "X-RateLimit-Limit").flatMap(Int.init),
         let remaining = httpResponse?.value(forHTTPHeaderField: "X-RateLimit-Remaining").flatMap(Int.init),
         remaining == 0 {
@@ -318,7 +319,7 @@ func getManifestURLs(_ url: URL) async throws -> [URL] {
 
 // MARK: - Manifests
 
-// Once we've pulled the manifests we can hand them over to the evaluation step which can safely run 3rd party code. 
+// Once we've pulled the manifests we can hand them over to the evaluation step which can safely run 3rd party code.
 func handOverManifests(of url: URL, to root: URL) async throws {
     let fm = FileManager.default
     let directory = root.appendingPathComponent(UUID().uuidString)
@@ -420,7 +421,7 @@ func processPackageList() async throws {
                 throw AppError.packageListChanged
             }
         }
-    }
+
 }
 
 func main(args: [String]) async throws {
