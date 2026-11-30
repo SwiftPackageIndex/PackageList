@@ -80,7 +80,14 @@ jobs:
           persist-credentials: false
 
       - name: Add Package to JSON
-        run: docker run --rm -e CI=true -e GH_BODY="$GH_BODY" -v "$PWD:/host" -w /host $SWIFT_IMAGE swift .github/add_package.swift
+        run: |
+          docker run --rm \
+          -e CI=true \
+          -e GH_BODY="$GH_BODY" \
+          -e GITHUB_OUTPUT="/out/github_output"
+          -v "$PWD:/host" \
+          -v "$RUNNER_TEMP/out:/out"
+          -w /host $SWIFT_IMAGE swift .github/add_package.swift
         env:
           GH_BODY: ${{ github.event.issue.body }}
 
