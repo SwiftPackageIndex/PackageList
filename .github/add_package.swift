@@ -57,10 +57,7 @@ func main() throws {
         exit(1)
     }
 
-    guard let outputURL = URL(string: output) else {
-        print("Failed to convert output path into URL.")
-        exit(1)
-    }
+    let outputURL = URL(fileURLWithPath: output)
 
     var packages = try loadPackages(at: "packages.json")
     let denyList = try Set(loadDenyList().map { $0.absoluteString.lowercased() })
