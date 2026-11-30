@@ -158,26 +158,9 @@ jobs:
         run: bash .github/check_for_changes.sh
         id: check
 
-      - name: Find Existing Pull Request
-        id: existing-pr
-        uses: actions/github-script@v9
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const prs = await github.paginate(github.rest.pulls.list, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              head: `${context.repo.owner}:spi-auto-${context.issue.number}`
-            })
-            core.setOutput('exists', String(prs.length > 0))
-            core.setOutput('number', prs[0]?.number ?? '')
-
       - name: Create Pull Request
         id: cpr
-        if: >-
-          steps.check.outputs.changes == 'true' &&
-          steps.existing-pr.outputs.exists != 'true'
+        if: steps.check.outputs.changes == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
           add-paths: |
@@ -196,19 +179,17 @@ jobs:
           author: GitHub <noreply@github.com>
 
       - name: Update Issue (Success)
-        if: >-
-          steps.cpr.outputs.pull-request-number != '' ||
-          steps.existing-pr.outputs.exists == 'true'
+        if: steps.cpr.outputs.pull-request-number != ''
         uses: actions/github-script@v9
         env:
-          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number || steps.existing-pr.outputs.number }}
-          EXISTING_PR: ${{ steps.existing-pr.outputs.exists }}
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          PR_OPERATION: ${{ steps.cpr.outputs.pull-request-operation }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const body = process.env.EXISTING_PR === 'true'
-              ? `Initial validation passed. Pull request #${process.env.PR_NUMBER} is already processing the submitted packages.`
-              : `Initial validation passed. Pull request #${process.env.PR_NUMBER} will add the submitted packages to the Swift Package Index.`
+            const body = process.env.PR_OPERATION === 'created'
+              ? `Initial validation passed. Pull request #${process.env.PR_NUMBER} will add the submitted packages to the Swift Package Index.`
+              : `Initial validation passed. The submitted packages are being tracked in existing pull request #${process.env.PR_NUMBER}.`
 
             await github.rest.issues.createComment({
               owner: context.repo.owner,
@@ -295,26 +276,9 @@ jobs:
         run: bash .github/check_for_changes.sh
         id: check
 
-      - name: Find Existing Pull Request
-        id: existing-pr
-        uses: actions/github-script@v9
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const prs = await github.paginate(github.rest.pulls.list, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'all',
-              head: `${context.repo.owner}:spi-auto-${context.issue.number}`
-            })
-            core.setOutput('exists', String(prs.length > 0))
-            core.setOutput('number', prs[0]?.number ?? '')
-
       - name: Create Pull Request
         id: cpr
-        if: >-
-          steps.check.outputs.changes == 'true' &&
-          steps.existing-pr.outputs.exists != 'true'
+        if: steps.check.outputs.changes == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
           add-paths: |
@@ -338,14 +302,19 @@ jobs:
         uses: actions/github-script@v9
         env:
           PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          PR_OPERATION: ${{ steps.cpr.outputs.pull-request-operation }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
+            const body = process.env.PR_OPERATION === 'created'
+              ? `Initial validation passed. Pull request #${process.env.PR_NUMBER} will remove the submitted packages from the Swift Package Index.`
+              : `Initial validation passed. The removal request is being tracked in existing pull request #${process.env.PR_NUMBER}.`
+
             await github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: `Thank you! We will approve and remove these packages with #${process.env.PR_NUMBER}.`
+              body
             })
 
       - name: Update Issue (Failure)
