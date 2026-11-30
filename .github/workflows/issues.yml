@@ -197,7 +197,7 @@ jobs:
         if: ${{ failure() || steps.check.outputs.changes != 'true' }}
         uses: actions/github-script@v9
         env:
-          VALIDATE_ERROR: ${{ steps.validate.outputs.validateError || steps.evaluate.outputs.validateError steps.addToJSON.outputs.validationError}}
+          VALIDATE_ERROR: ${{ steps.validate.outputs.validateError || steps.evaluate.outputs.validateError || steps.addToJSON.outputs.validationError}}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
