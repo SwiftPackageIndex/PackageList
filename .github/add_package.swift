@@ -57,6 +57,11 @@ func main() throws {
         exit(1)
     }
 
+    guard let outputURL = URL(string: output) else {
+        print("Failed to convert output path into URL.")
+        exit(1)
+    }
+
     var packages = try loadPackages(at: "packages.json")
     let denyList = try Set(loadDenyList().map { $0.absoluteString.lowercased() })
 
@@ -73,6 +78,8 @@ func main() throws {
             exit(1)
         }
 
+        let sanitisedURL = sanitise(normalizedUrl.absoluteString)
+
         guard normalizedUrl.host?.lowercased() == "github.com" else {
             print("Invalid url:", normalizedUrl)
             print("Only packages hosted on github.com are currently supported.")
@@ -83,12 +90,12 @@ func main() throws {
             packages.append(normalizedUrl)
             print("+ \(normalizedUrl)")
         } else {
-            appendOutputLine("packagelist.json already contains \(normalizedUrl)", to: output)
+            try? "packagelist.json already contains \(sanitisedURL)".write(to: outputURL, atomically: true, encoding: .utf8)
             exit(1)
         }
 
         if denyList.contains(normalizedUrl.absoluteString.lowercased()) {
-            appendOutputLine("\(normalizedUrl) is present in the denylist", to: output)
+            try? "\(sanitisedURL) is present in the denylist".write(to: outputURL, atomically: true, encoding: .utf8)
             exit(1)
         }
     }
