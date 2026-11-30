@@ -22,8 +22,7 @@ import Foundation
 // MARK: - Constants
 
 enum Constants {
-    // static let githubPackageListURL = URL(string: "https://raw.githubusercontent.com/SwiftPackageIndex/PackageList/main/packages.json")!
-    static let githubPackageListURL = URL(string: "https://raw.githubusercontent.com/BrendanThompson/PackageList/better-validation/packages.json")!
+    static let githubPackageListURL = URL(string: "https://raw.githubusercontent.com/SwiftPackageIndex/PackageList/main/packages.json")!
     static let githubToken = ProcessInfo.processInfo.environment["GITHUB_TOKEN"]
     static let manifestDirectory = ProcessInfo.processInfo.environment["SPI_MANIFEST_DIR"]
         .map { URL(fileURLWithPath: $0) }
