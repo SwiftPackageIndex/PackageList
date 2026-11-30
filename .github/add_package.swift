@@ -87,12 +87,12 @@ func main() throws {
             packages.append(normalizedUrl)
             print("+ \(normalizedUrl)")
         } else {
-            try? "packagelist.json already contains \(sanitisedURL)".write(to: outputURL, atomically: true, encoding: .utf8)
+            try? "Package '\(sanitisedURL)' is already present in 'packagelist.json'.".write(to: outputURL, atomically: true, encoding: .utf8)
             exit(1)
         }
 
         if denyList.contains(normalizedUrl.absoluteString.lowercased()) {
-            try? "\(sanitisedURL) is present in the denylist".write(to: outputURL, atomically: true, encoding: .utf8)
+            try? "Package '\(sanitisedURL)' is present in the denylist".write(to: outputURL, atomically: true, encoding: .utf8)
             exit(1)
         }
     }
