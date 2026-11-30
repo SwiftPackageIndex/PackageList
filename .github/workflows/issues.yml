@@ -88,6 +88,9 @@ jobs:
           -v "$PWD:/host" \
           -v "$RUNNER_TEMP/out:/out"
           -w /host $SWIFT_IMAGE swift .github/add_package.swift
+
+          echo "validationError=$(cat $RUNNER_TEMP/out/github_output)" >> "$GITHUB_OUTPUT"
+        id: addToJSON
         env:
           GH_BODY: ${{ github.event.issue.body }}
 
@@ -194,7 +197,7 @@ jobs:
         if: ${{ failure() || steps.check.outputs.changes != 'true' }}
         uses: actions/github-script@v9
         env:
-          VALIDATE_ERROR: ${{ steps.validate.outputs.validateError || steps.evaluate.outputs.validateError }}
+          VALIDATE_ERROR: ${{ steps.validate.outputs.validateError || steps.evaluate.outputs.validateError steps.addToJSON.outputs.validationError}}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
