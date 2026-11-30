@@ -114,7 +114,7 @@ jobs:
             -v "$RUNNER_TEMP/manifests:/manifests" \
             -v "$RUNNER_TEMP/out:/out" \
             -v "$PWD:/host" -w /host \
-          $SWIFT_IMAGE swift .github/add_package.swift || status=$?
+          $SWIFT_IMAGE swift validate.swift || status=$?
 
           output_file="$RUNNER_TEMP/out/github_output"
           if [ "$status" -ne 0 ] && [ -s "$output_file" ]; then
