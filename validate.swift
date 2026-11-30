@@ -179,6 +179,8 @@ func fetch(_ url: URL, timeout: TimeInterval = 10) async throws -> Data {
             throw AppError.notFound(url)
         }
         return data
+    } catch let error as AppError {
+        throw error
     } catch {
         throw AppError.networkingError(error)
     }
