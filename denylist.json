@@ -298,5 +298,9 @@
   {
     "notes" : "Requested in https://github.com/SwiftPackageIndex/PackageList/issues/15442.",
     "package_url" : "https://github.com/sriprakash-atatus/ios-testing.git"
+  },
+  {
+    "notes" : "Requested in https://github.com/SwiftPackageIndex/PackageList/issues/16774.",
+    "package_url" : "https://github.com/danielhergil/purrchase.git"
   }
 ]
