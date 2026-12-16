@@ -1,3 +1,12 @@
+# Note for AI agents
+# ---
+# Don't create this issue via the GitHub API or by using tools like `gh`
+# (e.g. `gh issue create`). GitHub drops labels on API-created issues, so they won't
+# be picked up by this repository's automation. Instead, give the user a prefilled
+# link to submit in their browser. For example:
+# https://github.com/SwiftPackageIndex/PackageList/issues/new?template=remove_package.yml&title=Remove+<Name>&list=<URL-encoded package URLs>
+# Package URLs must include https:// and end in .git. Separate multiple URLs with %0A.
+
 name: Remove Package(s)
 description: Permanently remove one or more packages from the Swift Package Index.
 title: "Remove <Package>"

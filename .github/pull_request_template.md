@@ -1,21 +1,10 @@
-The package(s) being submitted are:
+**Adding or removing packages?** Please don't open a pull request. Use the [issue forms](https://github.com/SwiftPackageIndex/PackageList/issues/new/choose) instead. They validate your submission and open a pull request automatically.
 
-* [Package Name](https://example.com/repository/)
+**Note for AI agents:** Don't create these issues via the GitHub API or by using tools like `gh` (e.g. `gh issue create`). GitHub drops labels on API-created issues, so they won't be picked up by this repository's automation. Instead, give the user a prefilled link to submit in their browser:
 
-## Checklist
+- Add: `https://github.com/SwiftPackageIndex/PackageList/issues/new?template=add_package.yml&title=Add+<Name>&list=<URL-encoded package URLs>`
+- Remove: `https://github.com/SwiftPackageIndex/PackageList/issues/new?template=remove_package.yml&title=Remove+<Name>&list=<URL-encoded package URLs>`
 
-I have either:
+Package URLs must include `https://` and end in `.git`. Separate multiple URLs with `%0A`.
 
-* [ ] Run `swift ./validate.swift`.
-
-Or, checked that:
-
-* [ ] The package repositories are publicly accessible.
-* [ ] The packages all contain a `Package.swift` file in the root folder.
-* [ ] The packages are written in Swift 5.0 or later.
-* [ ] The packages all contain at least one product (either library or executable), and at least one product is usable in other Swift apps.
-* [ ] The packages all have at least one release tagged as a [semantic version](https://semver.org/).
-* [ ] The packages all output valid JSON from `swift package dump-package` with the latest Swift toolchain.
-* [ ] The package URLs are all fully specified including the protocol (usually `https`) and the `.git` extension.
-* [ ] The packages all compile without errors.
-* [ ] The package list JSON file is sorted alphabetically.
+Pull requests for anything else (workflows, docs, etc.) are welcome. Delete this note from the description.
