@@ -302,5 +302,9 @@
   {
     "notes" : "Requested in https://github.com/SwiftPackageIndex/PackageList/issues/16774.",
     "package_url" : "https://github.com/danielhergil/purrchase.git"
+  },
+  {
+    "notes" : "Requested in https://github.com/SwiftPackageIndex/PackageList/issues/16890.",
+    "package_url" : "https://github.com/toshrun/notched.git"
   }
 ]
