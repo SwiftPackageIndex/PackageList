@@ -39,6 +39,10 @@ extension URL {
         if components.scheme == "http" {
             components.scheme = "https"
         }
+        // "repo/" would otherwise become "repo/.git"
+        while components.path.count > 1, components.path.hasSuffix("/") {
+            components.path.removeLast()
+        }
         if !components.path.hasSuffix(".git") {
             components.path = components.path + ".git"
         }
