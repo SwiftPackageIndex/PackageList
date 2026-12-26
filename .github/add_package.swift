@@ -87,7 +87,8 @@ func main() throws {
             exit(1)
         }
 
-        if !packages.contains(normalizedUrl) {
+        let key = normalizedUrl.absoluteString.lowercased()
+        if !packages.contains(where: { $0.absoluteString.lowercased() == key }) {
             packages.append(normalizedUrl)
             print("+ \(normalizedUrl)")
         } else {
@@ -95,7 +96,7 @@ func main() throws {
             exit(1)
         }
 
-        if denyList.contains(normalizedUrl.absoluteString.lowercased()) {
+        if denyList.contains(key) {
             try? "Package '\(sanitisedURL)' is present in the denylist".write(to: outputURL, atomically: true, encoding: .utf8)
             exit(1)
         }
