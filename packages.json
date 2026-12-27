@@ -2721,6 +2721,7 @@
   "https://github.com/Dean151/swift-embeddings.git",
   "https://github.com/Dean151/swift-image-generation.git",
   "https://github.com/Dean151/swift-mailer.git",
+  "https://github.com/Dean151/swift-rate-limiter.git",
   "https://github.com/Dean151/swift-server-engine.io.git",
   "https://github.com/Dean151/swift-server-gcp-hummingbird.git",
   "https://github.com/Dean151/swift-server-gcp-vapor.git",
