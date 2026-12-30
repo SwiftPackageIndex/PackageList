@@ -322,5 +322,13 @@
   {
     "notes" : "Requested in https://github.com/SwiftPackageIndex/PackageList/issues/17164.",
     "package_url" : "https://github.com/SwanSuite/SwanUIKit.git"
+  },
+  {
+    "notes" : "Requested in https://github.com/SwiftPackageIndex/PackageList/issues/17171.",
+    "package_url" : "https://github.com/SwanSuite/SwanDevice.git"
+  },
+  {
+    "notes" : "Requested in https://github.com/SwiftPackageIndex/PackageList/issues/17171.",
+    "package_url" : "https://github.com/SwanSuite/SwanKeychain.git"
   }
 ]
