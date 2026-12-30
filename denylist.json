@@ -334,5 +334,9 @@
   {
     "notes" : "Requested in https://github.com/SwiftPackageIndex/PackageList/issues/17177.",
     "package_url" : "https://github.com/SwanSuite/SwanGraph.git"
+  },
+  {
+    "notes" : "Requested in https://github.com/SwiftPackageIndex/PackageList/issues/17161.",
+    "package_url" : "https://github.com/SwanSuite/SwanSuite.git"
   }
 ]
