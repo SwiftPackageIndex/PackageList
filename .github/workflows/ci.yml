@@ -6,9 +6,10 @@ on:
   pull_request:
     branches: [ main ]
   # Re-runs validation when a maintainer reviews a package-addition PR, so the
-  # checks reflect a merge ref recomputed against current main.
-  # This event checks out refs/pull/N/merge, so the job runs PR-controlled code.
-  # Fork PRs get a read-only GITHUB_TOKEN; base-branch PRs get a write one.
+  # checks reflect the PR merged into current main.
+  # This event checks out the PR head merged with main, so the job runs
+  # PR-controlled code. Fork PRs get a read-only GITHUB_TOKEN; base-branch PRs
+  # get a write one.
   pull_request_review:
     types: [submitted]
 
@@ -25,11 +26,24 @@ jobs:
     permissions:
       contents: read
     steps:
+      # For PRs, check out the head rather than refs/pull/N/merge. GitHub
+      # recomputes the merge ref lazily, so it can be based on an old main. When
+      # main has removed entries since then, validate.swift sees them as
+      # additions and fails with a 404 for each one.
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.number && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
+
+      # Merge main as it is now, so the check sees the same tree a merge would
+      # produce. If the PR conflicts with main, this step fails.
+      - name: Merge current main
+        if: github.event.pull_request.number
+        run: |
+          git fetch --no-tags origin main
+          git -c user.name=ci -c user.email=ci@invalid merge --no-ff --no-edit origin/main
 
       - name: Validate JSON
         run: |
